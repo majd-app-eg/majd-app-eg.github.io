@@ -65,11 +65,10 @@ V.home=()=>{const w=wirdState(),done=WIRD.filter(x=>w[x[0]]).length,pct=Math.rou
 const [pk,pt]=nextPrayer();const hj=hijri();const streak=store.get('streak',{n:0,last:''});
 const items=[['📖','القرآن','quran'],['🤲','الأذكار','azkar'],['✅','الورد','wird'],['🕌','الصلاة','prayer'],['📿','المسبحة','tasbih'],['🔢','تحدي الذكر','challenge'],['🛡️','التحصين','tahseen'],['📊','يومي','daily'],['🌙','الصيام','fasting'],['🧭','القبلة','qibla'],['🧠','الحفظ والمراجعة','hifz'],['📚','الختمة','khatma'],['🕋','سجل الصلاة','salah'],['🤍','الأدعية','duas'],['🧰','أدوات','tools']];
 return `<div class="top"><div class="sub">السلام عليكم يا سمكة</div><div class="row2"><img src="icon-192.png" alt=""><div><div class="logo">مَجْد</div><div class="sub">رفيقك إلى الخير</div></div></div></div>
-<div class="pad"><div class="card"><b>ورد اليوم</b> <span class="tag">${n2a(done)} من ${n2a(WIRD.length)}</span><div class="bar"><div style="width:${pct}%"></div></div><div class="ref" style="margin-top:6px">${hj?n2a(hj.d)+' '+HM[hj.m-1]+' '+n2a(hj.y)+' هـ':''} · ${streak.n?n2a(streak.n)+' يوم متواصل 🌙':'ابدأ اليوم سلسلة المواظبة'}</div></div>
+<div class="pad"><div class="ded" onclick="location.hash='#/ded'"><div>${esc(dedText())}</div><div style="font-size:19px;font-weight:700;margin:4px 0">${esc(dedName())}، رحمها الله</div><div style="font-size:13px">اللهم اغفر لها وارحمها · اضغط لدعاء الإهداء</div></div><div class="card"><b>ورد اليوم</b> <span class="tag">${n2a(done)} من ${n2a(WIRD.length)}</span><div class="bar"><div style="width:${pct}%"></div></div><div class="ref" style="margin-top:6px">${hj?n2a(hj.d)+' '+HM[hj.m-1]+' '+n2a(hj.y)+' هـ':''} · ${streak.n?n2a(streak.n)+' يوم متواصل 🌙':'ابدأ اليوم سلسلة المواظبة'}</div></div>
 <div class="card" style="display:flex;justify-content:space-between;align-items:center" onclick="location.hash='#/prayer'"><div><b>الصلاة القادمة: ${PN[pk]}</b><div class="ref">${loc().name}</div></div><div style="font-size:24px;color:var(--p);font-weight:700">${fmt(pt)}</div></div>
 <div class="card" id="msg" style="text-align:center">${esc((store.get('msgs',MSGS))[new Date().getDate()%(store.get('msgs',MSGS)).length])}</div></div>
-<div class="grid">${items.map(([i,n,r])=>`<button class="ic" onclick="location.hash='#/${r}'"><i>${i}</i>${n}</button>`).join('')}</div>
-<div class="pad"><div class="ded" onclick="location.hash='#/ded'"><div>${esc(dedText())}</div><div style="font-size:19px;font-weight:700;margin:4px 0">${esc(dedName())}، رحمها الله</div><div style="font-size:13px">اللهم اغفر لها وارحمها · اضغط لدعاء الإهداء</div></div></div>`};
+<div class="grid">${items.map(([i,n,r])=>`<button class="ic" onclick="location.hash='#/${r}'"><i>${i}</i>${n}</button>`).join('')}</div>`};
 /* ---------- Quran (Tanzil Uthmani text, verbatim) ---------- */
 const sk=x=>x.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ٱ/g,'ا').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 const surahPage=s=>pageOf(s,1);
@@ -280,6 +279,6 @@ window.addEventListener('hashchange',route);
 window.store=store;window.S=S;window.saveS=saveS;window.$=$;
 window.addEventListener('DOMContentLoaded',()=>{});
 applyS();route();setTimeout(()=>$('#splash').classList.add('hide'),1300);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const hadCtl=!!navigator.serviceWorker.controller;let _rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!_rl){_rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* daily message: refresh from messages.json when online, cached for offline */
 try{fetch('messages.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length){store.set('msgs',j);store.set('lastmsg',j[new Date().getDate()%j.length])}}).catch(()=>{})}catch(e){}
