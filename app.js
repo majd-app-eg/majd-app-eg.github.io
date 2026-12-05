@@ -69,7 +69,7 @@ return `<div class="top"><div class="sub">السلام عليكم يا سمكة<
 <div class="card" style="display:flex;justify-content:space-between;align-items:center" onclick="location.hash='#/prayer'"><div><b>الصلاة القادمة: ${PN[pk]}</b><div class="ref">${loc().name}</div></div><div style="font-size:24px;color:var(--p);font-weight:700">${fmt(pt)}</div></div>
 <div class="card" id="msg" style="text-align:center">${esc((store.get('msgs',MSGS))[new Date().getDate()%(store.get('msgs',MSGS)).length])}</div></div>
 <div class="grid">${items.map(([i,n,r])=>`<button class="ic" onclick="location.hash='#/${r}'"><i>${i}</i>${n}</button>`).join('')}</div>
-<div class="pad"><div class="ded" onclick="location.hash='#/ded'">صدقة جارية عن روح والدتي، اللهم اغفر لها وارحمها 💛</div></div>`};
+<div class="pad"><div class="ded" onclick="location.hash='#/ded'"><div>${esc(dedText())}</div><div style="font-size:19px;font-weight:700;margin:4px 0">${esc(dedName())}، رحمها الله</div><div style="font-size:13px">اللهم اغفر لها وارحمها · اضغط لدعاء الإهداء</div></div></div>`};
 /* ---------- Quran (Tanzil Uthmani text, verbatim) ---------- */
 const sk=x=>x.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ٱ/g,'ا').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 const surahPage=s=>pageOf(s,1);
@@ -183,9 +183,17 @@ return hdr('الختمة')+`<div class="pad"><div class="card"><div class="big">
 window.kStart=d=>{if(!d||d<1)return;store.set('khatma',{days:d,per:Math.ceil(604/d),page:1,start:Date.now()});route()};
 window.kDone=()=>{const k=store.get('khatma');k.page=Math.min(605,k.page+k.per);const w=wirdState();w.read=true;store.set(doneKey(),w);if(k.page>604){store.set('khatma',null);alert('تقبل الله، ختمت القرآن 💚')}else store.set('khatma',k);route()};
 window.kStop=()=>{if(confirm('إيقاف الخطة؟')){store.set('khatma',null);route()}};
-V.ded=()=>hdr('إهداء')+`<div class="pad" style="text-align:center"><img src="icon-192.png" style="width:110px;border-radius:26px;margin:10px"><div class="card zk">صدقة جارية عن روح والدتي<br>اللهم اغفر لها وارحمها وعافها واعف عنها، وأكرم نزلها ووسّع مدخلها، واجعل قبرها روضة من رياض الجنة.</div>
-<div class="card"><b>نص الإهداء</b><textarea id="dt" style="width:100%;min-height:80px;font-family:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--t)" placeholder="يمكن تعديل النص (يظهر هنا فقط)">${esc(store.get('ded',''))}</textarea><button class="btn block" onclick="store.set('ded',$('#dt').value);alert('تم الحفظ')">حفظ</button></div>
-<div class="ref">لا يظهر اسم الوالدة إلا إذا كتبتِه بنفسك هنا.</div></div>`;
+const DEDNAME0='ماجدة محمود إبراهيم شحاتة',DEDTEXT0='صدقة جارية عن روح والدتي';
+const dedName=()=>store.get('dedname',DEDNAME0),dedText=()=>store.get('dedtext',DEDTEXT0);
+const femDua=t=>t.replace(/لَهُ/g,'لَهَا').replace(/وَاِرْحَمْهُ/g,'وَاِرْحَمْهَا').replace(/وَعَافِهِ/g,'وَعَافِهَا').replace(/وَاعْفُ عَنْهُ/g,'وَاعْفُ عَنْهَا').replace(/نُزُلَهُ/g,'نُزُلَهَا').replace(/مُدْخَلَهُ/g,'مُدْخَلَهَا').replace(/وَاغْسِلْهُ/g,'وَاغْسِلْهَا').replace(/(وَنَق[\u064B-\u0652]*)هِ/g,'$1هَا').replace(/وَأَبْدِلْهُ/g,'وَأَبْدِلْهَا').replace(/دَارِهِ/g,'دَارِهَا').replace(/أَهْلِهِ/g,'أَهْلِهَا').replace(/زَوْجِهِ/g,'زَوْجِهَا').replace(/وَأَدْخِلْهُ/g,'وَأَدْخِلْهَا').replace(/وَأَعِذْهُ/g,'وَأَعِذْهَا').replace(/أَجْرَهُ/g,'أَجْرَهَا').replace(/بَعْدَهُ/g,'بَعْدَهَا');
+V.ded=()=>{const ch=H[55]||{a:[]};const d0=(ch.a[0]||{}),d1=(ch.a[1]||{});const inp='width:100%;font-family:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--t);margin:6px 0';
+return hdr('إهداء ودعاء')+`<div class="pad" style="text-align:center"><img src="icon-192.png" style="width:96px;border-radius:24px;margin:10px"><div class="card"><div class="ref">${esc(dedText())}</div><div style="font-size:24px;font-weight:700;margin:8px 0;color:var(--p)">${esc(dedName())}</div><div>رحمها الله</div></div>
+<div class="warn">الأدعية هنا نقلٌ من مصادرها دون تغيير في النص: الآيات من Tanzil، والأدعية النبوية من حصن المسلم. لم يُراجع الاختيار مراجعة شرعية بعد.</div>
+<div class="card"><b>دعاء للميت (حصن المسلم: ${esc(ch.t||'')})</b><div class="zk" style="text-align:center">${esc(d0.x||'')}</div><div class="ref">المصدر: ${esc(d0.r||'')} · النص كما في الكتاب (بصيغة المذكر)</div></div>
+<div class="card"><b>بصيغة المؤنث لوالدتي</b><div class="zk" style="text-align:center">${esc(femDua(d0.x||''))}</div><div class="ref">تأنيث للضمائر فقط من النص السابق (لَهُ ← لَهَا وما شابه). يحتاج مراجعة قبل النشر.</div></div>
+<div class="card"><b>دعاء عام للأموات (حصن المسلم)</b><div class="zk" style="text-align:center">${esc(d1.x||'')}</div><div class="ref">المصدر: ${esc(d1.r||'')}</div></div>
+<div class="card"><b>من القرآن</b></div>${[[17,24,24],[14,41,41],[59,10,10]].map(r=>refCard('',...r)).join('')}
+<div class="card"><b>تعديل الإهداء</b><input id="dn" style="${inp}" value="${esc(dedName())}" placeholder="الاسم"><textarea id="dt" style="${inp};min-height:70px" placeholder="نص الإهداء">${esc(dedText())}</textarea><button class="btn block" onclick="store.set('dedname',$('#dn').value.trim()||DEDNAME0);store.set('dedtext',$('#dt').value.trim()||DEDTEXT0);alert('تم الحفظ');route()">حفظ</button></div></div>`};
 V.settings=()=>hdr('الإعدادات والمزيد')+`<div class="pad"><div class="card">
 <div class="row"><span>الوضع الليلي</span><button class="chk ${S.dark?'on':''}" onclick="S.dark=!S.dark;saveS();route()">${S.dark?'✔':''}</button></div>
 <div class="row"><span>حجم الخط</span><span><button class="chip" onclick="S.fs=Math.max(14,S.fs-2);saveS();route()">أ−</button> <button class="chip" onclick="S.fs=Math.min(32,S.fs+2);saveS();route()">أ+</button></span></div>
